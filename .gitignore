@@ -1,0 +1,40 @@
+﻿# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Banco de dados e dados financeiros
+*.db
+*.sqlite
+*.sqlite3
+dados/
+
+# Arquivos temporários
+*.tmp
+*.log
+temp/
+tmp/
+
+# Arquivos gerados pelo sistema
+*.xlsx
+*.xls
+*.csv
+
+# Configurações locais de editores
+.vscode/
+.idea/
+
+# Sistema operacional
+Thumbs.db
+.DS_Store
+desktop.ini
