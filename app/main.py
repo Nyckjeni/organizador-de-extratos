@@ -1,4 +1,3 @@
-
 import json
 import shutil
 import sqlite3
@@ -245,9 +244,24 @@ def registrar_extrato(resultado: dict):
 @app.get("/")
 async def inicio(request: Request):
 
+    arquivo_css = BASE_DIR / "static" / "css" / "style.css"
+    arquivo_js = BASE_DIR / "static" / "js" / "script.js"
+
+    versao_css = arquivo_css.stat().st_mtime_ns
+    versao_js = arquivo_js.stat().st_mtime_ns
+
     return templates.TemplateResponse(
         request=request,
-        name="index.html"
+        name="index.html",
+        context={
+            "versao_css": versao_css,
+            "versao_js": versao_js
+        },
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
     )
 
 
