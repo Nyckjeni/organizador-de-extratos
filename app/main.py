@@ -1,3 +1,4 @@
+
 import json
 import shutil
 import sqlite3
@@ -12,14 +13,13 @@ from fastapi import (
     File,
     Form,
     HTTPException,
-    Request,
     UploadFile
 )
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
 from app.services.processador import (
     analisar_arquivo,
@@ -57,14 +57,21 @@ app = FastAPI(
     version="2.0.0"
 )
 
-app.mount(
-    "/static",
-    StaticFiles(directory=BASE_DIR / "static"),
-    name="static"
-)
+# =========================================================
+# CONFIGURAÇÃO CORS
+# =========================================================
 
-templates = Jinja2Templates(
-    directory=BASE_DIR / "templates"
+ORIGENS_PERMITIDAS = [
+    "http://localhost:5500",
+    "http://127.0.0.1:5500"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ORIGENS_PERMITIDAS,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 
@@ -235,34 +242,6 @@ def registrar_extrato(resultado: dict):
             )
 
         ))
-
-
-# =========================================================
-# PÁGINA PRINCIPAL
-# =========================================================
-
-@app.get("/")
-async def inicio(request: Request):
-
-    arquivo_css = BASE_DIR / "static" / "css" / "style.css"
-    arquivo_js = BASE_DIR / "static" / "js" / "script.js"
-
-    versao_css = arquivo_css.stat().st_mtime_ns
-    versao_js = arquivo_js.stat().st_mtime_ns
-
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={
-            "versao_css": versao_css,
-            "versao_js": versao_js
-        },
-        headers={
-            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-            "Pragma": "no-cache",
-            "Expires": "0"
-        }
-    )
 
 
 # =========================================================

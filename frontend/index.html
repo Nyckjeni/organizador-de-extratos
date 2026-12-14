@@ -1,0 +1,1413 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Organizador de Extratos</title>
+
+    <!-- Aplicação inicial do tema para evitar clarão ao carregar -->
+    <script>
+        (() => {
+            const tema = localStorage.getItem("organizador-extratos-tema");
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                tema === "dark" ? "dark" : "light"
+            );
+        })();
+    </script>
+
+    <script>
+        window.API_URL = "http://127.0.0.1:8000";
+    </script>
+
+    <link
+    rel="stylesheet"
+    href="./static/css/style.css"
+>
+
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+
+            <div class="brand">
+            <div>
+                <h2>Meu Extrato</h2>
+                <span>Organizador financeiro</span>
+            </div>
+        </div>
+
+            <nav class="sidebar-nav">
+
+                <span class="nav-label">MENU PRINCIPAL</span>
+
+                <button class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </button>
+
+                <button class="nav-item" data-section="extratos">
+                    <span class="nav-icon">▤</span>
+                    Meus extratos
+                </button>
+
+                <button class="nav-item" data-section="como-usar">
+                <span class="nav-icon">ⓘ</span>
+                Como usar
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator"></div>
+
+                <div>
+                    <strong>Sistema local</strong>
+                    <span>Conexão ativa</span>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <span class="breadcrumb">Financeiro / Dashboard</span>
+                    <h1>Visão geral</h1>
+                </div>
+
+                <div class="topbar-info">
+
+                    <!-- ALTERNÂNCIA DE TEMA -->
+                    <button
+                        type="button"
+                        id="theme-toggle"
+                        class="theme-toggle"
+                        aria-label="Ativar modo escuro"
+                        title="Ativar modo escuro"
+                    >
+                        <span id="theme-icon" aria-hidden="true">☾</span>
+                        <span id="theme-text">Modo escuro</span>
+                    </button>
+
+                    <span class="system-status">
+                        <span class="status-indicator"></span>
+                        Sistema operacional
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="content-section">
+
+                <div class="welcome-section">
+
+                    <div>
+                        <h2>Seu financeiro, organizado.</h2>
+
+                        <p>
+                            Acompanhe suas movimentações e mantenha
+                            seus extratos organizados.
+                        </p>
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        type="button"
+                        onclick="document.getElementById('arquivo').click()"
+                    >
+                        + Importar extrato
+                    </button>
+
+                </div>
+
+
+                <!-- INDICADORES -->
+                <div class="metrics-grid">
+
+                    <article class="metric-card">
+
+                        <div class="metric-header">
+                            <span>Total recebido</span>
+                            <span class="metric-icon income-icon">↗</span>
+                        </div>
+
+                        <strong id="total-recebido">R$ 0,00</strong>
+
+                        <span class="metric-description">
+                            Entradas financeiras
+                        </span>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-header">
+                            <span>Total pago</span>
+                            <span class="metric-icon expense-icon">↘</span>
+                        </div>
+
+                        <strong id="total-pago">R$ 0,00</strong>
+
+                        <span class="metric-description">
+                            Saídas financeiras
+                        </span>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-header">
+                            <span>Saldo das movimentações</span>
+                            <span class="metric-icon balance-icon">=</span>
+                        </div>
+
+                        <strong id="saldo">R$ 0,00</strong>
+
+                        <span class="metric-description">
+                            Recebimentos menos pagamentos
+                        </span>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-header">
+                            <span>Movimentações</span>
+                            <span class="metric-icon movement-icon">▤</span>
+                        </div>
+
+                        <strong id="movimentacoes">0</strong>
+
+                        <span class="metric-description">
+                            Registros processados
+                        </span>
+
+                    </article>
+
+                </div>
+
+
+                <!-- ÁREA DE IMPORTAÇÃO -->
+                <section class="panel upload-panel" id="upload-area">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Importar extrato bancário</h3>
+
+                            <p>
+                                Envie seu arquivo para organizar
+                                automaticamente suas movimentações.
+                            </p>
+                        </div>
+
+                        <span class="upload-badge">IMPORTAÇÃO</span>
+
+                    </div>
+
+
+                    <!-- SELEÇÃO DO ARQUIVO -->
+                    <div class="upload-area" id="drop-area">
+
+                        <div class="upload-icon">↑</div>
+
+                        <h3>Arraste seu arquivo até aqui</h3>
+
+                        <p>
+                            ou selecione diretamente no computador
+                        </p>
+
+                        <label for="arquivo" class="secondary-button">
+                            Selecionar arquivo
+                        </label>
+
+                        <input
+                            type="file"
+                            id="arquivo"
+                            accept=".csv,.xlsx,.xls"
+                            hidden
+                        >
+
+                        <span class="file-support">
+                            Formatos aceitos: CSV, XLSX e XLS
+                        </span>
+
+                    </div>
+
+
+                    <!-- ARQUIVO SELECIONADO -->
+                    <div
+                        id="arquivo-selecionado"
+                        class="selected-file hidden"
+                    >
+
+                        <span id="nome-arquivo"></span>
+
+                        <button
+                            id="remover-arquivo"
+                            type="button"
+                        >
+                            Remover
+                        </button>
+
+                    </div>
+
+
+                    <!-- MENSAGENS -->
+                    <div id="mensagem" class="message hidden"></div>
+
+
+                    <!-- BOTÃO DE ANÁLISE -->
+                    <div class="upload-actions">
+
+                        <button
+                            id="processar"
+                            class="primary-button"
+                            type="button"
+                            disabled
+                        >
+                            Analisar extrato
+                        </button>
+
+                    </div>
+
+
+                    <!-- CONFERÊNCIA DO MAPEAMENTO -->
+                    <section
+                        id="mapeamento-container"
+                        class="mapping-container hidden"
+                    >
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h3>Conferir colunas do extrato</h3>
+
+                                <p>
+                                    Verifique se as colunas identificadas
+                                    correspondem aos dados de cada movimentação.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <!-- INFORMAÇÕES DA ANÁLISE -->
+                        <div class="mapping-info">
+
+                            <div>
+                                <strong>Arquivo analisado</strong>
+                                <span id="mapping-nome-arquivo">-</span>
+                            </div>
+
+                            <div>
+                                <strong>Planilha selecionada</strong>
+
+                                <select
+                                    id="mapping-aba"
+                                    aria-label="Selecionar planilha"
+                                >
+                                </select>
+                            </div>
+
+                        </div>
+
+
+                        <!-- LINHA DO CABEÇALHO -->
+                        <div class="mapping-field">
+
+                            <label for="mapping-cabecalho">
+                                Linha dos cabeçalhos
+                            </label>
+
+                            <input
+                                type="number"
+                                id="mapping-cabecalho"
+                                min="1"
+                                value="1"
+                            >
+
+                            <span>
+                                Informe a linha que contém os nomes das colunas.
+                            </span>
+
+                        </div>
+
+
+                        <!-- MAPEAMENTO DAS COLUNAS -->
+                        <div class="mapping-grid">
+
+                            <div class="mapping-field">
+
+                                <label for="mapping-data">
+                                    Data da movimentação *
+                                </label>
+
+                                <select id="mapping-data">
+                                    <option value="">Selecione uma coluna</option>
+                                </select>
+
+                            </div>
+
+
+                            <div class="mapping-field">
+
+                                <label for="mapping-hora">
+                                    Hora
+                                </label>
+
+                                <select id="mapping-hora">
+                                    <option value="">Não utilizar</option>
+                                </select>
+
+                            </div>
+
+
+                            <div class="mapping-field">
+
+                                <label for="mapping-tipo">
+                                    Tipo ou descrição
+                                </label>
+
+                                <select id="mapping-tipo">
+                                    <option value="">Não utilizar</option>
+                                </select>
+
+                            </div>
+
+
+                            <div class="mapping-field">
+
+                                <label for="mapping-nome">
+                                    Nome ou estabelecimento
+                                </label>
+
+                                <select id="mapping-nome">
+                                    <option value="">Não utilizar</option>
+                                </select>
+
+                            </div>
+
+
+                            <div class="mapping-field">
+
+                                <label for="mapping-forma">
+                                    Forma de pagamento
+                                </label>
+
+                                <select id="mapping-forma">
+                                    <option value="">Não utilizar</option>
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- MODO DE IDENTIFICAÇÃO DOS VALORES -->
+                        <div class="mapping-value-section">
+
+                            <h4>Como os valores estão organizados?</h4>
+
+                            <p>
+                                Selecione a estrutura utilizada pelo arquivo.
+                            </p>
+
+
+                            <div class="mapping-radio-group">
+
+                                <label class="mapping-radio-option">
+
+                                    <input
+                                        type="radio"
+                                        name="modo-valor"
+                                        id="modo-valor-unico"
+                                        value="unico"
+                                        checked
+                                    >
+
+                                    <span>
+                                        <strong>Uma coluna de valor</strong>
+
+                                        <small>
+                                            Entradas e saídas aparecem
+                                            na mesma coluna.
+                                        </small>
+                                    </span>
+
+                                </label>
+
+
+                                <label class="mapping-radio-option">
+
+                                    <input
+                                        type="radio"
+                                        name="modo-valor"
+                                        id="modo-valor-separado"
+                                        value="separado"
+                                    >
+
+                                    <span>
+                                        <strong>Colunas separadas</strong>
+
+                                        <small>
+                                            Existem colunas diferentes
+                                            para recebimentos e pagamentos.
+                                        </small>
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- VALOR ÚNICO -->
+                            <div
+                                id="mapping-valor-unico-container"
+                                class="mapping-field"
+                            >
+
+                                <label for="mapping-valor">
+                                    Coluna de valor *
+                                </label>
+
+                                <select id="mapping-valor">
+                                    <option value="">Selecione uma coluna</option>
+                                </select>
+
+                            </div>
+
+
+                            <!-- VALORES SEPARADOS -->
+                            <div
+                                id="mapping-valores-separados-container"
+                                class="mapping-grid hidden"
+                            >
+
+                                <div class="mapping-field">
+
+                                    <label for="mapping-recebido">
+                                        Coluna de recebimentos *
+                                    </label>
+
+                                    <select id="mapping-recebido">
+                                        <option value="">Selecione uma coluna</option>
+                                    </select>
+
+                                </div>
+
+
+                                <div class="mapping-field">
+
+                                    <label for="mapping-pago">
+                                        Coluna de pagamentos *
+                                    </label>
+
+                                    <select id="mapping-pago">
+                                        <option value="">Selecione uma coluna</option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRÉVIA DOS DADOS -->
+                        <div class="mapping-preview">
+
+                            <div class="panel-heading">
+
+                                <div>
+                                    <h4>Prévia dos dados</h4>
+
+                                    <p>
+                                        Confira algumas linhas do arquivo
+                                        antes de confirmar o processamento.
+                                    </p>
+                                </div>
+
+                            </div>
+
+
+                            <div class="table-container">
+
+                                <table class="transactions-table">
+
+                                    <thead id="mapping-preview-head">
+                                    </thead>
+
+                                    <tbody id="mapping-preview-body">
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AÇÕES DO MAPEAMENTO -->
+                        <div class="upload-actions mapping-actions">
+
+                            <button
+                                id="cancelar-mapeamento"
+                                class="secondary-button"
+                                type="button"
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                id="confirmar-mapeamento"
+                                class="primary-button"
+                                type="button"
+                            >
+                                Confirmar e processar
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </section>
+
+
+                <!-- RESULTADO -->
+                <section class="panel result-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Último processamento</h3>
+
+                            <p>
+                                Resultado do arquivo importado.
+                            </p>
+                        </div>
+
+                        <span
+                            id="status-processamento"
+                            class="status-badge"
+                        >
+                            Aguardando arquivo
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="result-content"
+                        id="resultado-vazio"
+                    >
+
+                        <div class="empty-icon">▤</div>
+
+                        <strong>Nenhum extrato processado</strong>
+
+                        <p>
+                            Importe um arquivo para visualizar
+                            os resultados nesta área.
+                        </p>
+
+                    </div>
+
+
+                    <div id="resultado-sucesso" class="hidden">
+
+                        <div class="file-result">
+
+                            <div class="excel-icon">XLSX</div>
+
+                            <div class="file-info">
+
+                                <strong id="nome-planilha">
+                                    extrato_organizado.xlsx
+                                </strong>
+
+                                <span>
+                                    Planilha organizada com sucesso
+                                </span>
+
+                            </div>
+
+                            <a
+                                id="baixar-planilha"
+                                class="download-button"
+                                href="#"
+                            >
+                                ↓ Baixar planilha
+                            </a>
+
+                        </div>
+
+
+                        <div class="result-details">
+
+                            <span>
+                                Linhas ignoradas:
+                                <strong id="linhas-ignoradas">0</strong>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ÁREA DE EXTRATOS -->
+            <section
+                id="extratos"
+                class="content-section hidden"
+            >
+
+                <div class="page-heading">
+
+                    <h2>Meus extratos</h2>
+
+                    <p>
+                        Consulte, baixe e organize seus arquivos importados.
+                    </p>
+
+                </div>
+
+
+                <!-- HISTÓRICO DE ARQUIVOS -->
+                <section class="panel history-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3>Arquivos importados</h3>
+
+                            <p>
+                                Histórico dos extratos processados e armazenados.
+                            </p>
+                        </div>
+
+                        <span
+                            id="contador-extratos"
+                            class="upload-badge"
+                        >
+                            0 extratos
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        id="lista-extratos"
+                        class="history-list"
+                    >
+
+                        <div class="empty-tab">
+                            Carregando histórico de extratos...
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- MOVIMENTAÇÕES DO EXTRATO SELECIONADO -->
+                <section class="panel movements-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h3 id="titulo-extrato-selecionado">
+                                Movimentações
+                            </h3>
+
+                            <p id="descricao-extrato-selecionado">
+                                Selecione um extrato para consultar suas movimentações.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ABAS -->
+                    <div class="tabs">
+
+                        <button
+                            class="tab-button active"
+                            data-tab="recebidos"
+                        >
+                            Recebidos
+                        </button>
+
+                        <button
+                            class="tab-button"
+                            data-tab="completo"
+                        >
+                            Extrato completo
+                        </button>
+
+                        <button
+                            class="tab-button"
+                            data-tab="resumo"
+                        >
+                            Resumo
+                        </button>
+
+                    </div>
+
+
+                    <!-- RECEBIDOS -->
+                    <div
+                        id="recebidos"
+                        class="tab-content active"
+                    >
+
+                        <div class="table-toolbar">
+
+                            <span id="contador-recebidos">
+                                0 recebimentos encontrados
+                            </span>
+
+                        </div>
+
+
+                        <div class="table-container">
+
+                            <table class="transactions-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Hora</th>
+                                        <th>Nome</th>
+                                        <th>Forma de pagamento</th>
+                                        <th>Valor recebido</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tabela-recebidos">
+
+                                    <tr>
+                                        <td colspan="5">
+                                            Selecione um extrato para visualizar os recebimentos.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div
+                            id="paginacao-recebidos"
+                            class="pagination"
+                        ></div>
+
+                    </div>
+
+
+                    <!-- EXTRATO COMPLETO -->
+                    <div
+                        id="completo"
+                        class="tab-content"
+                    >
+
+                        <div class="table-toolbar">
+
+                            <input
+                                type="search"
+                                id="filtro-completo"
+                                placeholder="Pesquisar nas movimentações..."
+                                aria-label="Pesquisar movimentações"
+                            >
+
+                            <span id="contador-completo">
+                                0 movimentações
+                            </span>
+
+                        </div>
+
+
+                        <div class="table-container">
+
+                            <table class="transactions-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Hora</th>
+                                        <th>Tipo</th>
+                                        <th>Nome</th>
+                                        <th>Forma</th>
+                                        <th>Recebido</th>
+                                        <th>Pago</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tabela-completa">
+
+                                    <tr>
+                                        <td colspan="7">
+                                            Selecione um extrato para visualizar as movimentações.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div
+                            id="paginacao-completa"
+                            class="pagination"
+                        ></div>
+
+                    </div>
+
+
+                    <!-- RESUMO -->
+                    <div
+                        id="resumo"
+                        class="tab-content"
+                    >
+
+                        <!-- INDICADORES DO RESUMO -->
+                        <div class="metrics-grid">
+
+                            <article class="metric-card">
+
+                                <div class="metric-header">
+                                    <span>Total recebido</span>
+                                </div>
+
+                                <strong id="resumo-total-recebido">
+                                    R$ 0,00
+                                </strong>
+
+                                <span class="metric-description">
+                                    Entradas financeiras
+                                </span>
+
+                            </article>
+
+
+                            <article class="metric-card">
+
+                                <div class="metric-header">
+                                    <span>Total pago</span>
+                                </div>
+
+                                <strong id="resumo-total-pago">
+                                    R$ 0,00
+                                </strong>
+
+                                <span class="metric-description">
+                                    Saídas financeiras
+                                </span>
+
+                            </article>
+
+
+                            <article class="metric-card">
+
+                                <div class="metric-header">
+                                    <span>Saldo</span>
+                                </div>
+
+                                <strong id="resumo-saldo">
+                                    R$ 0,00
+                                </strong>
+
+                                <span class="metric-description">
+                                    Recebimentos menos pagamentos
+                                </span>
+
+                            </article>
+
+
+                            <article class="metric-card">
+
+                                <div class="metric-header">
+                                    <span>Movimentações</span>
+                                </div>
+
+                                <strong id="resumo-movimentacoes">
+                                    0
+                                </strong>
+
+                                <span class="metric-description">
+                                    Registros encontrados
+                                </span>
+
+                            </article>
+
+
+                            <article class="metric-card">
+
+                                <div class="metric-header">
+                                    <span>Recebimentos</span>
+                                </div>
+
+                                <strong id="resumo-quantidade-recebimentos">
+                                    0
+                                </strong>
+
+                                <span class="metric-description">
+                                    Entradas identificadas
+                                </span>
+
+                            </article>
+
+                        </div>
+
+
+                        <!-- RESUMO MENSAL -->
+                        <section class="panel summary-monthly-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+                                    <h3>Resumo mensal</h3>
+
+                                    <p>
+                                        Consolidação das entradas e saídas por mês.
+                                    </p>
+                                </div>
+
+                            </div>
+
+
+                            <div class="table-container">
+
+                                <table class="transactions-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Mês</th>
+                                            <th>Recebido</th>
+                                            <th>Pago</th>
+                                            <th>Saldo</th>
+                                            <th>Movimentações</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="tabela-resumo-mensal">
+
+                                        <tr>
+                                            <td colspan="5">
+                                                Selecione um extrato para visualizar o resumo.
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+              <!-- COMO USAR -->
+            
+<!-- COMO USAR -->
+<section id="como-usar" class="content-section hidden">
+
+    <div class="help-page">
+
+        <!-- CABEÇALHO -->
+        <div class="help-hero">
+
+            <div class="help-hero-content">
+
+                <span class="help-eyebrow">
+                    CENTRAL DE AJUDA
+                </span>
+
+                <h2>Como podemos ajudar?</h2>
+
+                <p>
+                    Aprenda a utilizar o Organizador de Extratos
+                    e descubra como transformar seus arquivos
+                    bancários em informações organizadas.
+                </p>
+
+                <div class="help-hero-actions">
+
+                    <button
+                        type="button"
+                        class="primary-button"
+                        onclick="document.querySelector('[data-section=dashboard]').click()"
+                    >
+                        Começar a utilizar
+                    </button>
+
+                    <span class="help-format-note">
+                        CSV · XLSX · XLS
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="help-hero-visual" aria-hidden="true">
+                <div class="help-visual-card">
+                    <span>EXTRATO</span>
+                    <strong>R$ 0,00</strong>
+                    <div class="help-visual-line"></div>
+                    <div class="help-visual-line short"></div>
+                    <div class="help-visual-line"></div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- INTRODUÇÃO -->
+        <div class="help-section-heading">
+
+            <span class="help-eyebrow">
+                GUIA DE UTILIZAÇÃO
+            </span>
+
+            <h3>Organize seus extratos em poucos passos</h3>
+
+            <p>
+                Siga as etapas abaixo para importar, configurar
+                e processar seus arquivos.
+            </p>
+
+        </div>
+
+
+        <!-- ETAPAS -->
+        <div class="help-steps-grid">
+
+            <article class="help-step-card">
+
+                <div class="help-step-top">
+                    <span class="help-step-number">01</span>
+                    <span class="help-step-icon">↑</span>
+                </div>
+
+                <h4>Importe seu extrato</h4>
+
+                <p>
+                    Acesse o Dashboard e clique em
+                    Importar extrato. Selecione o arquivo
+                    bancário que deseja organizar.
+                </p>
+
+                <span class="help-step-tag">
+                    Seleção de arquivo
+                </span>
+
+            </article>
+
+
+            <article class="help-step-card">
+
+                <div class="help-step-top">
+                    <span class="help-step-number">02</span>
+                    <span class="help-step-icon">⌕</span>
+                </div>
+
+                <h4>Analise as informações</h4>
+
+                <p>
+                    Aguarde a leitura do arquivo. O sistema
+                    identifica a estrutura, as planilhas e
+                    os dados disponíveis.
+                </p>
+
+                <span class="help-step-tag">
+                    Leitura dos dados
+                </span>
+
+            </article>
+
+
+            <article class="help-step-card">
+
+                <div class="help-step-top">
+                    <span class="help-step-number">03</span>
+                    <span class="help-step-icon">⇄</span>
+                </div>
+
+                <h4>Configure o mapeamento</h4>
+
+                <p>
+                    Quando solicitado, associe as colunas
+                    do arquivo aos campos correspondentes.
+                    Confira as informações antes de confirmar.
+                </p>
+
+                <span class="help-step-tag">
+                    Organização dos campos
+                </span>
+
+            </article>
+
+
+            <article class="help-step-card">
+
+                <div class="help-step-top">
+                    <span class="help-step-number">04</span>
+                    <span class="help-step-icon">✓</span>
+                </div>
+
+                <h4>Processe seu extrato</h4>
+
+                <p>
+                    Conclua o processamento para organizar
+                    as movimentações e gerar a planilha Excel.
+                </p>
+
+                <span class="help-step-tag">
+                    Geração do resultado
+                </span>
+
+            </article>
+
+        </div>
+
+
+        <!-- RESULTADOS -->
+        <div class="help-result-panel">
+
+            <div class="help-result-icon">▤</div>
+
+            <div>
+                <span class="help-eyebrow">
+                    DEPOIS DO PROCESSAMENTO
+                </span>
+
+                <h3>Seus dados organizados</h3>
+
+                <p>
+                    Consulte os indicadores, visualize as movimentações
+                    e baixe a planilha gerada. Os processamentos disponíveis
+                    também podem ser consultados na aba Meus extratos.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- ATENÇÃO -->
+        <div class="help-notice">
+
+            <span class="help-notice-icon">!</span>
+
+            <div>
+                <strong>Antes de importar</strong>
+
+                <p>
+                    Confira se o arquivo está correto e contém
+                    as informações das movimentações bancárias.
+                    A qualidade dos dados de origem influencia
+                    o resultado do processamento.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- PERGUNTAS FREQUENTES -->
+        <div class="help-section-heading help-faq-heading">
+
+            <span class="help-eyebrow">
+                SUPORTE
+            </span>
+
+            <h3>Dúvidas frequentes</h3>
+
+            <p>
+                Encontre respostas para as dúvidas mais comuns
+                sobre a utilização da ferramenta.
+            </p>
+
+        </div>
+
+
+        <div class="help-faq-list">
+
+            <details class="help-faq-item">
+
+                <summary>
+                    Quais formatos de arquivo são aceitos?
+                    <span>+</span>
+                </summary>
+
+                <p>
+                    A ferramenta aceita arquivos nos formatos
+                    CSV, XLSX e XLS.
+                </p>
+
+            </details>
+
+
+            <details class="help-faq-item">
+
+                <summary>
+                    Preciso configurar o mapeamento em todos os arquivos?
+                    <span>+</span>
+                </summary>
+
+                <p>
+                    O mapeamento deve ser realizado quando o sistema
+                    solicitar a confirmação ou associação das colunas.
+                    Confira os campos apresentados antes de continuar.
+                </p>
+
+            </details>
+
+
+            <details class="help-faq-item">
+
+                <summary>
+                    Onde encontro os arquivos processados?
+                    <span>+</span>
+                </summary>
+
+                <p>
+                    Você pode baixar a planilha após o processamento
+                    e consultar os registros disponíveis na aba
+                    Meus extratos.
+                </p>
+
+            </details>
+
+
+            <details class="help-faq-item">
+
+                <summary>
+                    Posso excluir um processamento do histórico?
+                    <span>+</span>
+                </summary>
+
+                <p>
+                    Sim. Acesse Meus extratos e utilize a opção
+                    de exclusão disponível no registro desejado.
+                </p>
+
+            </details>
+
+        </div>
+
+
+        <!-- FINAL DA PÁGINA -->
+        <div class="help-bottom">
+
+
+            <!-- CONTATO -->
+
+            <div class="help-contact">
+
+                <div class="help-contact-content">
+
+                    <span class="help-eyebrow">
+                        PRECISA DE AJUDA?
+                    </span>
+
+                    <h3>Entre em contato</h3>
+
+                    <p>
+                        Ficou com alguma dúvida ou tem alguma sugestão
+                        sobre a ferramenta? Envie uma mensagem.
+                    </p>
+
+                    <a href="mailto:nycolle.jenifer17@gmail.com">
+                        nycolle.jenifer17@gmail.com
+                    </a>
+
+                </div>
+
+                <div class="help-contact-icon">
+                    @
+                </div>
+
+            </div>
+
+            <h3>Pronto para começar?</h3>
+
+            <p>
+                Acesse o Dashboard e organize seu próximo extrato.
+            </p>
+
+            <button
+                type="button"
+                class="primary-button"
+                onclick="document.querySelector('[data-section=dashboard]').click()"
+            >
+                Ir para o Dashboard
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+           <footer class="footer">
+            <span>
+                © 2026 Nycolle Jenifer. Todos os direitos reservados.
+            </span>
+
+            <span>
+                Organizador de Extratos · Versão 2.0.0
+            </span>
+
+            <a
+                href="https://www.instagram.com/nycktech__/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                @nycktech__
+            </a>
+         </footer>
+
+        </main>
+
+    </div>
+
+
+    <script
+    src="./static/js/script.js"
+    defer
+></script>
+
+</body>
+
+</html>

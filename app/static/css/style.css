@@ -60,29 +60,18 @@ button {
     flex-shrink: 0;
 }
 
+
+/* IDENTIDADE VISUAL DA BARRA LATERAL */
+
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     padding: 0 10px 38px;
 }
 
-.brand-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 12px;
-    background: #ffffff;
-    color: var(--primary);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 22px;
-    font-weight: bold;
-}
-
 .brand h2 {
+    margin: 0 0 4px;
     font-size: 19px;
-    margin-bottom: 4px;
+    font-weight: 700;
+    color: #ffffff;
 }
 
 .brand span {
@@ -884,12 +873,31 @@ button {
    RODAPÉ
 ===================================================== */
 
+
 .footer {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
     color: var(--text-secondary);
-    font-size: 10px;
+    font-size: 11px;
+
     padding: 20px 0 5px;
 }
+
+.footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
 
 
 /* =====================================================
@@ -1000,6 +1008,13 @@ button {
 
     .table-toolbar input {
         max-width: none;
+    }
+
+    .footer {
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 8px;
     }
 
 }
@@ -1669,3 +1684,593 @@ button {
     }
 
 }
+
+
+/* =====================================================
+   CENTRAL DE AJUDA
+===================================================== */
+
+.help-page {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-bottom: 20px;
+}
+
+/* CABEÇALHO */
+
+.help-hero {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    align-items: center;
+    gap: 30px;
+
+    padding: 42px;
+    border-radius: 16px;
+
+    background: linear-gradient(
+        120deg,
+        var(--primary),
+        var(--primary-light)
+    );
+
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.help-hero-content {
+    max-width: 650px;
+}
+
+.help-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
+    color: var(--accent);
+}
+
+.help-hero .help-eyebrow {
+    color: #b9cbed;
+}
+
+.help-hero h2 {
+    margin: 0 0 14px;
+
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.help-hero p {
+    max-width: 560px;
+    margin: 0;
+
+    color: #d5deeb;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.help-hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.help-hero .primary-button {
+    background: #ffffff;
+    color: var(--primary);
+    border: 1px solid #ffffff;
+}
+
+.help-hero .primary-button:hover {
+    background: #edf2f8;
+}
+
+.help-format-note {
+    color: #d5deeb;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* ILUSTRAÇÃO DO CABEÇALHO */
+
+.help-hero-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.help-visual-card {
+    width: 190px;
+    padding: 24px;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.help-visual-card span {
+    display: block;
+    margin-bottom: 16px;
+
+    color: #d5deeb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.help-visual-card strong {
+    display: block;
+    margin-bottom: 22px;
+
+    color: #ffffff;
+    font-size: 24px;
+}
+
+.help-visual-line {
+    height: 7px;
+    margin-top: 10px;
+
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.help-visual-line.short {
+    width: 65%;
+}
+
+/* TÍTULOS DAS SEÇÕES */
+
+.help-section-heading {
+    margin-bottom: -12px;
+}
+
+.help-section-heading h3 {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.help-section-heading p {
+    margin: 0;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* CARDS DAS ETAPAS */
+
+.help-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.help-step-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    padding: 22px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface);
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.help-step-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 22px rgba(23, 43, 77, 0.07);
+}
+
+.help-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.help-step-number {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.help-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+    background: rgba(82, 120, 216, 0.1);
+
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.help-step-card h4 {
+    margin: 0 0 10px;
+
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.help-step-card p {
+    margin: 0 0 20px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.help-step-tag {
+    margin-top: auto;
+    padding: 6px 9px;
+
+    border-radius: 5px;
+    background: rgba(82, 120, 216, 0.09);
+
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* PAINEL DE RESULTADOS */
+
+.help-result-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+
+    padding: 26px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface);
+}
+
+.help-result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+
+    border-radius: 12px;
+    background: var(--success-light);
+
+    color: var(--success);
+    font-size: 23px;
+}
+
+.help-result-panel h3 {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 17px;
+}
+
+.help-result-panel p {
+    margin: 0;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* AVISO */
+
+.help-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 20px;
+
+    border: 1px solid rgba(82, 120, 216, 0.2);
+    border-radius: 10px;
+
+    background: rgba(82, 120, 216, 0.06);
+}
+
+.help-notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+    background: var(--accent);
+
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.help-notice strong {
+    display: block;
+    margin-bottom: 6px;
+
+    color: var(--text);
+    font-size: 13px;
+}
+
+.help-notice p {
+    margin: 0;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* PERGUNTAS FREQUENTES */
+
+.help-faq-heading {
+    margin-top: 8px;
+}
+
+.help-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.help-faq-item {
+    padding: 17px 20px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+}
+
+.help-faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+.help-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.help-faq-item summary span {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 400;
+
+    transition: transform 0.2s ease;
+}
+
+.help-faq-item[open] summary span {
+    transform: rotate(45deg);
+}
+
+.help-faq-item p {
+    margin: 14px 0 0;
+    padding-top: 13px;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* CHAMADA FINAL */
+
+.help-bottom {
+    padding: 32px;
+    border-radius: 12px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+
+    text-align: center;
+}
+
+.help-bottom h3 {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 19px;
+}
+
+.help-bottom p {
+    margin: 0 0 20px;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* TEMA ESCURO */
+
+:root[data-theme="dark"] .help-step-card:hover {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+}
+
+:root[data-theme="dark"] .help-notice {
+    background: rgba(82, 120, 216, 0.1);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+
+    .help-steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .help-hero {
+        grid-template-columns: 1fr;
+        padding: 28px 22px;
+    }
+
+    .help-hero h2 {
+        font-size: 24px;
+    }
+
+    .help-hero-visual {
+        display: none;
+    }
+
+    .help-steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .help-result-panel {
+        flex-direction: column;
+    }
+
+    .help-bottom {
+        padding: 26px 18px;
+    }
+
+    .help-hero-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+/* =====================================================
+   CONTATO DA CENTRAL DE AJUDA
+===================================================== */
+
+.help-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 26px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface);
+}
+
+.help-contact h3 {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 18px;
+}
+
+.help-contact p {
+    margin: 0 0 12px;
+
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.help-contact a {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.help-contact a:hover {
+    text-decoration: underline;
+}
+
+.help-contact-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+
+    border-radius: 12px;
+    background: rgba(82, 120, 216, 0.1);
+
+    color: var(--accent);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+
+    .help-contact {
+        align-items: flex-start;
+    }
+
+}
+
+
+/* CENTRALIZAÇÃO DA SEÇÃO DE CONTATO */
+
+.help-contact {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+}
+
+.help-contact-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.help-contact-icon {
+    order: -1;
+}
+

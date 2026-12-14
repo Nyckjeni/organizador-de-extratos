@@ -1,4 +1,12 @@
+// =====================================================
+// CONFIGURAÇÃO DA API
+// =====================================================
 
+const API_URL = window.API_URL || "";
+
+function apiUrl(endpoint) {
+    return `${API_URL}${endpoint}`;
+}
 // =====================================================
 // ELEMENTOS DO DOM
 // =====================================================
@@ -448,7 +456,7 @@ async function analisarArquivo() {
 
     try {
 
-        const resposta = await fetch("/api/analisar", {
+        const resposta = await fetch(apiUrl("/api/analisar"), {
             method: "POST",
             body: formulario
         });
@@ -1299,7 +1307,7 @@ async function processarExtrato(mapeamento) {
 
     try {
 
-        const resposta = await fetch("/api/processar", {
+        const resposta = await fetch(apiUrl("/api/processar"), {
             method: "POST",
             body: formulario
         });
@@ -1424,7 +1432,7 @@ function atualizarResultado(dados) {
 
     const linkDownload = document.getElementById("baixar-planilha");
 
-    linkDownload.href = `/api/download/${dados.job_id}`;
+    linkDownload.href = apiUrl(`/api/download/${dados.job_id}`);
 
     linkDownload.setAttribute("download", nomePlanilha);
 
@@ -1439,7 +1447,7 @@ async function carregarHistorico(selecionarId = null) {
 
     try {
 
-        const resposta = await fetch("/api/extratos");
+        const resposta = await fetch(apiUrl("/api/extratos"));
 
         const dados = await resposta.json();
 
@@ -1648,7 +1656,7 @@ function renderizarHistorico(extratos, totalInformado = null) {
 
         botaoOriginal.addEventListener("click", () => {
 
-            baixarArquivo(`/api/download/original/${jobId}`);
+            baixarArquivo(apiUrl(`/api/download/original/${jobId}`));
 
         });
 
@@ -1661,7 +1669,7 @@ function renderizarHistorico(extratos, totalInformado = null) {
 
         botaoXLSX.addEventListener("click", () => {
 
-            baixarArquivo(`/api/download/${jobId}`);
+            baixarArquivo(apiUrl(`/api/download/${jobId}`));
 
         });
 
@@ -1790,7 +1798,7 @@ async function excluirExtrato(jobId, arquivo) {
 
     try {
 
-        const resposta = await fetch(`/api/extratos/${jobId}`, {
+        const resposta = await fetch(apiUrl(`/api/extratos/${jobId}`), {
             method: "DELETE"
         });
 
@@ -1864,7 +1872,7 @@ function limparMovimentacoes() {
 
 async function carregarExtratoCompleto(jobId) {
 
-    const resposta = await fetch(`/api/extratos/${jobId}`);
+    const resposta = await fetch(apiUrl(`/api/extratos/${jobId}`));
 
     const dados = await resposta.json();
 
