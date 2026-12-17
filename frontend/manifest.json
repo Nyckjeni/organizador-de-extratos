@@ -1,0 +1,27 @@
+{
+    "id": "/",
+    "name": "Meu Extrato",
+    "short_name": "Meu Extrato",
+    "description": "Organize seus extratos financeiros de forma simples e segura.",
+    "lang": "pt-BR",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f5f7fb",
+    "theme_color": "#172b4d",
+    "icons": [
+        {
+            "src": "./static/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "./static/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

@@ -5,6 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Configuração da PWA -->
+    <meta name="theme-color" content="#172b4d">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./static/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./static/icons/icon-192.png">
 
     <title>Organizador de Extratos</title>
 
@@ -20,9 +25,6 @@
         })();
     </script>
 
-    <script>
-        window.API_URL = "http://127.0.0.1:8000";
-    </script>
 
     <link
     rel="stylesheet"
@@ -33,7 +35,85 @@
 
 <body>
 
-    <div class="app-container">
+    <!-- TELA DE LOGIN -->
+    <main id="login-screen" class="login-screen">
+
+        <section class="login-card">
+
+            <div class="login-brand">
+
+                <div>
+                    <h1>Meu Extrato</h1>
+                    <span>Organizador financeiro</span>
+                </div>
+            </div>
+
+            <div class="login-heading">
+                <span class="login-eyebrow">ACESSO PRIVADO</span>
+                <h2>Bem-vindo de volta.</h2>
+
+                <p>
+                    Entre com suas credenciais para acessar
+                    seus extratos financeiros.
+                </p>
+            </div>
+
+            <form id="login-form">
+
+                <div class="login-field">
+                    <label for="login-email">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        name="email"
+                        placeholder="seu@email.com"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="login-field">
+                    <label for="login-senha">Senha</label>
+
+                    <input
+                        type="password"
+                        id="login-senha"
+                        name="senha"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div
+                    id="login-mensagem"
+                    class="login-message hidden"
+                    role="alert"
+                    aria-live="polite"
+                ></div>
+
+                <button
+                    type="submit"
+                    id="login-button"
+                    class="primary-button login-submit"
+                >
+                    Entrar
+                </button>
+
+            </form>
+
+            <p class="login-footer">
+                Acesso restrito a usuários cadastrados.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- APLICAÇÃO -->
+<div class="app-container hidden" id="app-container">
 
         <!-- MENU LATERAL -->
         <aside class="sidebar">
@@ -65,6 +145,24 @@
                 </button>
 
             </nav>
+
+            <div class="user-session" id="user-session">
+
+                <div class="user-session-info">
+                    <strong id="usuario-nome">Usuário</strong>
+                    <span id="usuario-email"></span>
+                    <small id="usuario-perfil"></small>
+                </div>
+
+                <button
+                    type="button"
+                    id="logout-button"
+                    class="logout-button"
+                >
+                    Sair da conta
+                </button>
+
+            </div>
 
             <div class="sidebar-footer">
                 <div class="status-indicator"></div>
@@ -1347,8 +1445,8 @@
                         sobre a ferramenta? Envie uma mensagem.
                     </p>
 
-                    <a href="mailto:nycolle.jenifer17@gmail.com">
-                        nycolle.jenifer17@gmail.com
+                    <a href="mailto:nycolle.desenvolvedora@gmail.com">
+                        nycolle.desenvolvedora@gmail.com
                     </a>
 
                 </div>
@@ -1408,6 +1506,26 @@
     defer
 ></script>
 
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("./service-worker.js")
+                    .then((registro) => {
+                        console.log(
+                            "PWA: Service Worker registrado.",
+                            registro.scope
+                        );
+                    })
+                    .catch((erro) => {
+                        console.error(
+                            "PWA: Erro ao registrar Service Worker.",
+                            erro
+                        );
+                    });
+            });
+        }
+    </script>
 </body>
 
 </html>

@@ -7,6 +7,28 @@ const API_URL = window.API_URL || "";
 function apiUrl(endpoint) {
     return `${API_URL}${endpoint}`;
 }
+
+// =====================================================
+// ELEMENTOS DA AUTENTICAÇÃO
+// =====================================================
+
+const loginScreen = document.getElementById("login-screen");
+const appContainer = document.getElementById("app-container");
+
+const loginForm = document.getElementById("login-form");
+const loginEmail = document.getElementById("login-email");
+const loginSenha = document.getElementById("login-senha");
+
+const loginMensagem = document.getElementById("login-mensagem");
+const loginButton = document.getElementById("login-button");
+
+const logoutButton = document.getElementById("logout-button");
+
+
+const usuarioNome = document.getElementById("usuario-nome");
+const usuarioEmail = document.getElementById("usuario-email");
+const usuarioPerfil = document.getElementById("usuario-perfil");
+
 // =====================================================
 // ELEMENTOS DO DOM
 // =====================================================
@@ -97,6 +119,10 @@ const descricaoExtratoSelecionado = document.getElementById(
 // VARIÁVEIS DE CONTROLE
 // =====================================================
 
+let tokenCSRF = null;
+
+let usuarioAtual = null;
+
 let arquivoAtual = null;
 
 let analiseAtual = null;
@@ -115,6 +141,320 @@ let processamentoEmAndamento = false;
 const ITENS_POR_PAGINA = 50;
 
 const FORMATOS_PERMITIDOS = ["csv", "xlsx", "xls"];
+
+
+
+// =====================================================
+// AUTENTICAÇÃO E CONTROLE DE SESSÃO
+// =====================================================
+
+async function apiFetch(endpoint, options = {}) {
+
+    const cabecalhos = new Headers(options.headers || {});
+
+    const metodo = (options.method || "GET").toUpperCase();
+
+    const metodosProtegidos = [
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+    ];
+
+    if (
+        metodosProtegidos.includes(metodo) &&
+        tokenCSRF
+    ) {
+
+        cabecalhos.set(
+            "X-CSRF-Token",
+            tokenCSRF
+        );
+
+    }
+
+    const resposta = await fetch(apiUrl(endpoint), {
+        ...options,
+        headers: cabecalhos,
+        credentials: "include"
+    });
+
+    if (resposta.status === 401) {
+
+        mostrarLogin(
+            "Sua sessão expirou. Entre novamente."
+        );
+
+    }
+
+    return resposta;
+
+}
+
+
+function exibirMensagemLogin(texto, tipo = "error") {
+
+    loginMensagem.textContent = texto;
+
+    loginMensagem.className =
+        `login-message ${tipo}`;
+
+}
+
+
+function limparMensagemLogin() {
+
+    loginMensagem.textContent = "";
+
+    loginMensagem.className =
+        "login-message hidden";
+
+}
+
+
+function mostrarLogin(mensagemInicial = "") {
+
+    tokenCSRF = null;
+    usuarioAtual = null;
+
+    appContainer.classList.add("hidden");
+
+    loginScreen.classList.remove("hidden");
+
+    loginSenha.value = "";
+
+    if (mensagemInicial) {
+
+        exibirMensagemLogin(
+            mensagemInicial,
+            "error"
+        );
+
+    } else {
+
+        limparMensagemLogin();
+
+    }
+
+}
+
+
+function mostrarAplicacao(usuario) {
+
+    usuarioAtual = usuario;
+
+    usuarioNome.textContent =
+        usuario.nome || "Usuário";
+
+    usuarioEmail.textContent =
+        usuario.email || "";
+
+    usuarioPerfil.textContent =
+        usuario.perfil === "admin"
+            ? "Administrador"
+            : "Usuário";
+
+    loginScreen.classList.add("hidden");
+
+    appContainer.classList.remove("hidden");
+
+}
+
+
+async function verificarSessao() {
+
+    try {
+
+        const resposta = await fetch(
+            apiUrl("/api/auth/me"),
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!resposta.ok) {
+
+            mostrarLogin();
+
+            return false;
+
+        }
+
+        const dados = await resposta.json();
+
+        if (
+            !dados.autenticado ||
+            !dados.usuario ||
+            !dados.csrf_token
+        ) {
+
+            mostrarLogin();
+
+            return false;
+
+        }
+
+        tokenCSRF = dados.csrf_token;
+
+        mostrarAplicacao(dados.usuario);
+
+        await carregarHistorico();
+
+        return true;
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao verificar sessão:",
+            erro
+        );
+
+        mostrarLogin(
+            "Não foi possível conectar ao servidor. Verifique se o backend está iniciado."
+        );
+
+        return false;
+
+    }
+
+}
+
+
+async function realizarLogin(evento) {
+
+    evento.preventDefault();
+
+    const email = loginEmail.value.trim();
+
+    const senha = loginSenha.value;
+
+    if (!email || !senha) {
+
+        exibirMensagemLogin(
+            "Informe seu e-mail e sua senha."
+        );
+
+        return;
+
+    }
+
+    loginButton.disabled = true;
+
+    loginButton.textContent = "Entrando...";
+
+    limparMensagemLogin();
+
+    try {
+
+        const resposta = await fetch(
+            apiUrl("/api/auth/login"),
+            {
+                method: "POST",
+
+                credentials: "include",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email,
+                    senha
+                })
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                dados.detail ||
+                "Não foi possível realizar o login."
+            );
+
+        }
+
+        loginSenha.value = "";
+
+        const autenticado = await verificarSessao();
+
+        if (!autenticado) {
+
+            throw new Error(
+                "Login realizado, mas não foi possível validar a sessão."
+            );
+
+        }
+
+    } catch (erro) {
+
+        console.error(
+            "Erro no login:",
+            erro
+        );
+
+        exibirMensagemLogin(
+            erro.message || "Erro ao realizar login."
+        );
+
+    } finally {
+
+        loginButton.disabled = false;
+
+        loginButton.textContent = "Entrar";
+
+    }
+
+}
+
+
+async function realizarLogout() {
+
+    logoutButton.disabled = true;
+
+    try {
+
+        const resposta = await apiFetch(
+            "/api/auth/logout",
+            {
+                method: "POST"
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                dados.detail ||
+                "Não foi possível encerrar a sessão."
+            );
+
+        }
+
+        mostrarLogin();
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao encerrar sessão:",
+            erro
+        );
+
+        alert(
+            erro.message ||
+            "Erro ao encerrar a sessão."
+        );
+
+    } finally {
+
+        logoutButton.disabled = false;
+
+    }
+
+}
 
 
 // =====================================================
@@ -456,7 +796,7 @@ async function analisarArquivo() {
 
     try {
 
-        const resposta = await fetch(apiUrl("/api/analisar"), {
+        const resposta = await apiFetch("/api/analisar", {
             method: "POST",
             body: formulario
         });
@@ -1307,7 +1647,7 @@ async function processarExtrato(mapeamento) {
 
     try {
 
-        const resposta = await fetch(apiUrl("/api/processar"), {
+        const resposta = await apiFetch("/api/processar", {
             method: "POST",
             body: formulario
         });
@@ -1447,7 +1787,7 @@ async function carregarHistorico(selecionarId = null) {
 
     try {
 
-        const resposta = await fetch(apiUrl("/api/extratos"));
+        const resposta = await apiFetch("/api/extratos");
 
         const dados = await resposta.json();
 
@@ -1798,7 +2138,7 @@ async function excluirExtrato(jobId, arquivo) {
 
     try {
 
-        const resposta = await fetch(apiUrl(`/api/extratos/${jobId}`), {
+        const resposta = await apiFetch(`/api/extratos/${jobId}`, {
             method: "DELETE"
         });
 
@@ -1872,7 +2212,7 @@ function limparMovimentacoes() {
 
 async function carregarExtratoCompleto(jobId) {
 
-    const resposta = await fetch(apiUrl(`/api/extratos/${jobId}`));
+    const resposta = await apiFetch(`/api/extratos/${jobId}`);
 
     const dados = await resposta.json();
 
@@ -2511,7 +2851,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     atualizarModoValor();
 
-    carregarHistorico();
+    loginForm.addEventListener(
+        "submit",
+        realizarLogin
+    );
+
+logoutButton.addEventListener(
+        "click",
+        realizarLogout
+    );
+
+    verificarSessao();
 
 });
 
