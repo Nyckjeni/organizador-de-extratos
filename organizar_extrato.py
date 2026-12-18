@@ -188,13 +188,13 @@ def normalizar_texto(valor):
     return " ".join(texto.split())
 
 
+
 def _pontuar_cabecalho(cabecalho):
     """
     Compara os nomes das colunas com os sinônimos conhecidos.
 
-    Retorna:
-        pontuacao: nível de correspondência encontrado.
-        mapeamento: campos identificados e seus índices.
+    Prioriza correspondências exatas e considera todas as
+    possibilidades antes de escolher o índice de cada campo.
     """
 
     normalizados = [
@@ -213,15 +213,24 @@ def _pontuar_cabecalho(cabecalho):
             if not nome:
                 continue
 
+            melhor_pontuacao = 0
+
             for sinonimo in sinonimos:
 
                 if nome == sinonimo:
-                    candidatos.append((3, indice))
+                    melhor_pontuacao = 3
                     break
 
-                if sinonimo in nome or nome in sinonimo:
-                    candidatos.append((1, indice))
-                    break
+                if campo != "valor" and sinonimo in nome:
+                    melhor_pontuacao = max(
+                        melhor_pontuacao,
+                        1
+                    )
+
+            if melhor_pontuacao > 0:
+                candidatos.append(
+                    (melhor_pontuacao, indice)
+                )
 
         if candidatos:
 
@@ -253,6 +262,7 @@ def _pontuar_cabecalho(cabecalho):
         pontuacao += 1
 
     return pontuacao, mapeamento
+
 
 
 # ============================================================
@@ -309,15 +319,120 @@ def _quebrar_linha(linha):
     )
 
 
+
 def _ler_csv(conteudo):
     """
-    Lê um CSV e identifica automaticamente o delimitador.
+    Lê CSVs convencionais e arquivos com uma tabela CSV
+    interna armazenada na primeira coluna de um CSV externo.
     """
 
     texto = _decodificar_csv(conteudo)
 
     if not texto.strip():
         raise ValueError("O arquivo CSV está vazio.")
+
+    # ========================================================
+    # 1. TENTATIVA DE LEITURA DO CSV COM DUAS CAMADAS
+    # ========================================================
+
+    try:
+
+        linhas_externas = list(
+            csv.reader(
+                StringIO(texto),
+                delimiter=";"
+            )
+        )
+
+        linhas_externas = [
+            linha
+            for linha in linhas_externas
+            if linha and any(campo.strip() for campo in linha)
+        ]
+
+        if linhas_externas:
+
+            primeira_coluna = linhas_externas[0][0]
+
+            cabecalho_interno = next(
+                csv.reader(
+                    StringIO(primeira_coluna),
+                    delimiter=","
+                )
+            )
+
+            cabecalho_normalizado = [
+                normalizar_texto(campo)
+                for campo in cabecalho_interno
+            ]
+
+            colunas_obrigatorias = {
+                "data",
+                "hora",
+                "tipo",
+                "valor"
+            }
+
+            formato_aninhado = (
+                colunas_obrigatorias.issubset(
+                    set(cabecalho_normalizado)
+                )
+                and len(cabecalho_interno) >= 4
+            )
+
+            # As colunas auxiliares podem conter nomes no cabeçalho,
+            # mas precisam estar vazias em todas as linhas de dados.
+            if formato_aninhado:
+
+                for linha_externa in linhas_externas[1:]:
+
+                    if any(
+                        campo.strip()
+                        for campo in linha_externa[1:]
+                    ):
+                        formato_aninhado = False
+                        break
+
+            if formato_aninhado:
+
+                tabela = []
+
+                for linha_externa in linhas_externas:
+
+                    campo_interno = linha_externa[0].strip()
+
+                    if not campo_interno:
+                        continue
+
+                    campos_internos = next(
+                        csv.reader(
+                            StringIO(campo_interno),
+                            delimiter=","
+                        )
+                    )
+
+                    campos_internos = [
+                        campo.strip() if campo is not None else ""
+                        for campo in campos_internos
+                    ]
+
+                    if any(campos_internos):
+                        tabela.append(campos_internos)
+
+                if tabela:
+                    return [
+                        {
+                            "nome": "Arquivo CSV",
+                            "linhas": tabela
+                        }
+                    ]
+
+    except (csv.Error, StopIteration, ValueError):
+        pass
+
+    # ========================================================
+    # 2. LEITURA CONVENCIONAL
+    # ========================================================
 
     amostra = "\n".join(
         linha
@@ -373,8 +488,6 @@ def _ler_csv(conteudo):
             "linhas": tabela
         }
     ]
-
-
 # ============================================================
 # LEITURA DE XLSX
 # ============================================================
